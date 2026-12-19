@@ -171,8 +171,8 @@ export default function App() {
         <div className="brand">
           <span className="brand-mark">TSA</span>
           <div>
-            <p className="brand-name">The Systemic Architect</p>
-            <p className="brand-sub">Compliance Evidence Collector</p>
+            <p className="brand-name">FormPilot</p>
+            <p className="brand-sub">The Systemic Architect</p>
           </div>
         </div>
         <nav className="nav" aria-label="Main sections">
