@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Playwright tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies from lockfile
+        run: npm ci
+
+      - name: Install Playwright Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Restore Tesseract OCR assets cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/tesseract
+          key: tesseract-assets-${{ runner.os }}-${{ hashFiles('package-lock.json', 'tests/e2e/tesseract-cache.ts') }}
+          restore-keys: |
+            tesseract-assets-${{ runner.os }}-
+
+      - name: Run Playwright regression tests
+        run: npm test
+
+      - name: Build production bundle
+        if: ${{ !cancelled() }}
+        run: npm run build
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+          retention-days: 7
